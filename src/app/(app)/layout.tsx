@@ -1,3 +1,4 @@
+import { AppLock } from '@/components/AppLock';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { MainNav } from '@/components/MainNav';
 import { QuickCapture } from '@/components/QuickCapture';
@@ -8,9 +9,11 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
 	return (
 		<>
 			<SiteHeader home="/app/" />
-			<MainNav />
-			<main>{children}</main>
-			<QuickCapture />
+			<AppLock>
+				<MainNav />
+				<main>{children}</main>
+				<QuickCapture />
+			</AppLock>
 			<ConfirmDialog />
 		</>
 	);

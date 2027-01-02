@@ -12,6 +12,7 @@ import { saveFile } from '@/lib/download';
 import { formatDate } from '@/lib/format';
 import { clearHintDismissals } from '@/lib/hints';
 import { t } from '@/lib/i18n';
+import { notifyLockChange, removeLock } from '@/lib/lock';
 import { readStorage } from '@/lib/storage';
 
 // Export and import need zod; loading them on demand keeps it out of every page's first load.
@@ -82,6 +83,8 @@ export function DataSettings() {
 		try {
 			await clearAll(getDb());
 			clearHintDismissals(readStorage());
+			removeLock(readStorage());
+			notifyLockChange();
 			setMessage(t('data.deleted'));
 		} catch {
 			setMessage(t('data.deleteFailed'));

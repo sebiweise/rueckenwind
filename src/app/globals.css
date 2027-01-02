@@ -2603,3 +2603,44 @@ a.tag {
 .feedback-privacy li + li {
 	margin-top: var(--space-1);
 }
+
+/* App lock (privacy screen) */
+.app-lock {
+	display: grid;
+	gap: var(--space-3);
+	max-width: 22rem;
+	margin: var(--space-5) auto;
+	text-align: center;
+}
+
+.app-lock .form {
+	text-align: start;
+}
+
+.app-lock-icon .icon {
+	width: 2.5rem;
+	height: 2.5rem;
+	color: var(--color-accent);
+}
+
+.app-lock input {
+	font-size: 1.5rem;
+	letter-spacing: 0.3em;
+	text-align: center;
+}
+
+.app-lock-forgot {
+	text-align: start;
+}
+
+.app-lock-forgot summary {
+	min-height: var(--touch-target);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+}
+
+.lock-settings {
+	margin-top: var(--space-5);
+}
