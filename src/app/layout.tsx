@@ -5,6 +5,7 @@ import { ThemeColor } from '@/components/ThemeColor';
 import { APP_NAME, APP_TITLE, FEEDBACK_ENDPOINT, withBasePath } from '@/lib/config';
 import { contentSecurityPolicy } from '@/lib/csp';
 import { t } from '@/lib/i18n';
+import { splashImages } from '@/lib/splash';
 import { DEFAULT_THEME_COLORS, paletteScript } from '@/lib/theme';
 // Self-hosted rounded font for the Himmel theme; browsers only load it when it is used.
 import '@fontsource-variable/nunito/wght.css';
@@ -16,7 +17,16 @@ export const metadata: Metadata = {
 	// Static hosts like GitHub Pages cannot send a Referrer-Policy header, the <meta> tag can.
 	referrer: 'no-referrer',
 	applicationName: APP_NAME,
-	appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: 'default' },
+	appleWebApp: {
+		capable: true,
+		title: APP_NAME,
+		statusBarStyle: 'default',
+		// Launch images instead of a white screen while the installed app starts (scripts/splash.mjs).
+		startupImage: splashImages(DEFAULT_THEME_COLORS).map(({ file, media }) => ({
+			url: withBasePath(`/splash/${file}`),
+			media
+		}))
+	},
 	icons: {
 		icon: [{ url: withBasePath('/icons/icon.svg'), type: 'image/svg+xml' }],
 		apple: withBasePath('/icons/apple-touch-icon.png')
