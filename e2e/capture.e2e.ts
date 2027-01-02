@@ -200,3 +200,25 @@ test('a promised callback comes back gently after a few days', async ({ page }) 
 	await expect(page.locator('.progress')).toBeVisible();
 	await expect(hint).toHaveCount(0);
 });
+
+test('the home page lists practices that can be reached by phone today', async ({ page }) => {
+	// A Monday at 8:30 local time: the window "Mo und Mi 8–9 Uhr" is open.
+	await page.clock.setFixedTime(new Date(2027, 0, 4, 8, 30));
+	await page.goto('kontakte/');
+	await page.getByText('Praxis anlegen').click();
+	const form = page.locator('.add-practice');
+	await form.getByLabel('Name').fill('Praxis Sonne');
+	await form.getByLabel('Telefon', { exact: true }).fill('030 1234567');
+	await form.getByLabel('Telefonzeiten').fill('Mo und Mi 8–9 Uhr');
+	await form.getByRole('button', { name: 'Speichern' }).click();
+	await expect(page.locator('.practice', { hasText: 'Praxis Sonne' })).toBeVisible();
+
+	await page.goto('app/');
+	const card = page.getByRole('region', { name: 'Heute telefonisch erreichbar' });
+	await expect(card).toContainText('Praxis Sonne');
+	await expect(card).toContainText('8:00–9:00 · jetzt');
+	await expect(card.getByRole('link', { name: 'Praxis Sonne anrufen' })).toHaveAttribute(
+		'href',
+		'tel:0301234567'
+	);
+});

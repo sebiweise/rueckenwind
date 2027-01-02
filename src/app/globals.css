@@ -2212,6 +2212,12 @@ a.tag {
 	font-size: var(--text-sm);
 }
 
+.today-calls .icon-button {
+	margin-left: auto;
+	flex-shrink: 0;
+	color: var(--color-accent);
+}
+
 /* Stage page */
 
 .stage-dots {
