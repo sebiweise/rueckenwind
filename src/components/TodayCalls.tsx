@@ -18,7 +18,7 @@ export function TodayCalls() {
 	if (calls.length === 0) return null;
 
 	return (
-		<section className="card recent today-calls" aria-labelledby="today-calls-title">
+		<section className="card today-calls" aria-labelledby="today-calls-title">
 			<div className="section-head">
 				<h2 id="today-calls-title">{t('calls.title')}</h2>
 			</div>
