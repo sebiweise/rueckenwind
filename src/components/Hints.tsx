@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
+import { Breathing } from '@/components/Breathing';
 import { openCapture } from '@/lib/capture';
 import { useAttempts, useJourney, usePractices } from '@/lib/data/hooks';
 import { openCallbacks, shouldRemindExport, shouldSuggestPause } from '@/lib/domain';
@@ -20,6 +21,7 @@ export function Hints() {
 	const journey = useJourney();
 	const practices = usePractices();
 	const [dismissed, setDismissed] = useState(() => readHintDismissals(readStorage()));
+	const [breathing, setBreathing] = useState(false);
 	if (!attempts || !journey || !practices) return null;
 
 	const hints: {
@@ -27,6 +29,7 @@ export function Hints() {
 		text: string;
 		link?: { href: string; label: string };
 		again?: string[];
+		breath?: boolean;
 	}[] = [];
 	const callbacks = openCallbacks(practices, attempts, new Date(), dismissed.callback);
 	if (callbacks.length > 0) {
@@ -40,7 +43,7 @@ export function Hints() {
 		});
 	}
 	if (shouldSuggestPause(attempts, new Date(), dismissed.pause)) {
-		hints.push({ id: 'pause', text: t('hint.pause') });
+		hints.push({ id: 'pause', text: t('hint.pause'), breath: true });
 	}
 	if (shouldRemindExport(attempts, journey.lastExportAt, dismissed.export)) {
 		hints.push({
@@ -71,7 +74,13 @@ export function Hints() {
 					))}
 				</ul>
 			)}
+			{hint.breath && breathing && <Breathing onClose={() => setBreathing(false)} />}
 			<p className="hint-actions">
+				{hint.breath && !breathing && (
+					<button type="button" className="button button-small" onClick={() => setBreathing(true)}>
+						{t('breath.start')}
+					</button>
+				)}
 				{hint.link && <Link href={hint.link.href}>{hint.link.label}</Link>}
 				<button
 					type="button"

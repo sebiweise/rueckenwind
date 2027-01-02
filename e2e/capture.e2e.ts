@@ -79,6 +79,21 @@ test('three rejections on one day bring a gentle pause hint', async ({ page }) =
 	}
 	const hint = page.locator('[data-hint="pause"]');
 	await expect(hint).toBeVisible();
+	// The mini pause runs offline and can be ended at any time.
+	await page.clock.install();
+	await hint.getByRole('button', { name: 'Kurz durchatmen' }).click();
+	await expect(hint.locator('.breath-label')).toHaveText('Einatmen …');
+	await page.clock.runFor(5000);
+	await expect(hint.locator('.breath-label')).toHaveText('Ausatmen …');
+	await page.clock.runFor(60_000);
+	await expect(hint.locator('.breath-label')).toContainText('Fertig');
+	await expect(hint.getByRole('button', { name: 'Noch einmal' })).toBeVisible();
+	expect(await new AxeBuilder({ page }).include('[data-hint="pause"]').analyze()).toHaveProperty(
+		'violations',
+		[]
+	);
+	await hint.getByRole('button', { name: 'Beenden' }).click();
+	await expect(hint.locator('.breathing')).toBeHidden();
 	await hint.getByRole('button', { name: 'Ausblenden' }).click();
 	await expect(hint).toBeHidden();
 	await expect(page.locator('.progress')).toContainText('3 Nachweise gesammelt');
