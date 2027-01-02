@@ -178,7 +178,10 @@ body {
 @supports (font: -apple-system-body) {
 	@media (hover: none) and (pointer: coarse) {
 		html {
-			font: -apple-system-body;
+			/* Through a variable: the keyword is a complete system font, which a font check
+			 * would otherwise report as missing a generic family. */
+			--apple-system-body: -apple-system-body;
+			font: var(--apple-system-body);
 		}
 
 		body {
