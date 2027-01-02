@@ -172,6 +172,24 @@ body {
 	line-height: 1.6;
 }
 
+/* iPhone and iPad: follow the text size chosen in the system settings (Dynamic Type).
+ * The keyword sets the root size (17 px at the default setting), so the body takes 1rem and
+ * everything in rem grows along. Only on touch screens: on a Mac the keyword means 13 px. */
+@supports (font: -apple-system-body) {
+	@media (hover: none) and (pointer: coarse) {
+		html {
+			/* Through a variable: the keyword is a complete system font, which a font check
+			 * would otherwise report as missing a generic family. */
+			--apple-system-body: -apple-system-body;
+			font: var(--apple-system-body);
+		}
+
+		body {
+			font-size: 1rem;
+		}
+	}
+}
+
 /* Two soft colour glows behind everything, fixed to the screen. Purely decorative.
  * At 75 % strength muted text and links keep 4.5:1 contrast even at the glow centre. */
 body::before {
@@ -732,7 +750,8 @@ details > ul {
 	min-height: 3.25rem;
 	border-radius: var(--radius);
 	color: var(--color-text-muted);
-	font-size: 0.8125rem;
+	/* Stays readable but fits five items, also with very large system text */
+	font-size: min(0.8125rem, 16px);
 	text-decoration: none;
 }
 
