@@ -105,6 +105,19 @@ function weekdayOf(date: Date): Weekday {
 	return (((date.getDay() + 6) % 7) + 1) as Weekday;
 }
 
+/** Practices still worth a call: their latest result is neither a no nor an appointment. */
+export function callablePractices(practices: Practice[], attempts: ContactAttempt[]): Practice[] {
+	const latest = new Map<string, ContactAttempt>();
+	for (const attempt of attempts) {
+		const current = latest.get(attempt.practiceId);
+		if (!current || attempt.at > current.at) latest.set(attempt.practiceId, attempt);
+	}
+	return practices.filter((practice) => {
+		const result = latest.get(practice.id)?.result;
+		return !result || !NO_CALL_AFTER.includes(result);
+	});
+}
+
 /**
  * Today's phone windows that are still ahead or open, earliest first. Leaves out practices
  * that already said no or gave an appointment.
@@ -114,17 +127,10 @@ export function todaysCalls(
 	attempts: ContactAttempt[],
 	now: Date = new Date()
 ): PlannedCall[] {
-	const latest = new Map<string, ContactAttempt>();
-	for (const attempt of attempts) {
-		const current = latest.get(attempt.practiceId);
-		if (!current || attempt.at > current.at) latest.set(attempt.practiceId, attempt);
-	}
 	const today = weekdayOf(now);
 	const minute = now.getHours() * 60 + now.getMinutes();
 	const calls: PlannedCall[] = [];
-	for (const practice of practices) {
-		const result = latest.get(practice.id)?.result;
-		if (result && NO_CALL_AFTER.includes(result)) continue;
+	for (const practice of callablePractices(practices, attempts)) {
 		for (const slot of parsePhoneHours(practice.phoneHours)) {
 			if (!slot.days.includes(today) || slot.to <= minute) continue;
 			calls.push({ practice, from: slot.from, to: slot.to, now: slot.from <= minute });

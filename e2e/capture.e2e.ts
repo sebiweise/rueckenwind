@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -236,4 +237,25 @@ test('the home page lists practices that can be reached by phone today', async (
 		'href',
 		'tel:0301234567'
 	);
+});
+
+test('phone hours can be saved as a calendar file', async ({ page }) => {
+	await page.goto('kontakte/');
+	await expect(page.getByRole('button', { name: 'Telefonzeiten in den Kalender' })).toBeHidden();
+	await page.getByText('Praxis anlegen').click();
+	const form = page.locator('.add-practice');
+	await form.getByLabel('Name').fill('Praxis Sonne');
+	await form.getByLabel('Telefonzeiten').fill('Mo und Mi 8–9 Uhr');
+	await form.getByRole('button', { name: 'Speichern' }).click();
+
+	const downloadPromise = page.waitForEvent('download');
+	await page.getByRole('button', { name: 'Telefonzeiten in den Kalender' }).click();
+	const download = await downloadPromise;
+	expect(download.suggestedFilename()).toMatch(/^telefonzeiten-\d{4}-\d{2}-\d{2}\.ics$/);
+	const text = await readFile(await download.path(), 'utf8');
+	expect(text).toContain('RRULE:FREQ=WEEKLY;BYDAY=MO,WE');
+	expect(text).toContain('SUMMARY:Anrufen: Praxis Sonne');
+	await expect(
+		page.getByRole('status').filter({ hasText: 'Kalenderdatei ist fertig' })
+	).toBeVisible();
 });

@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useId, useState } from 'react';
+import { CalendarExport } from '@/components/CalendarExport';
 import { ChevronIcon, ClockIcon, MoreIcon, PhoneIcon, PlusIcon } from '@/components/Icons';
 import { PracticeAvatar } from '@/components/PracticeAvatar';
 import { openCapture } from '@/lib/capture';
@@ -122,6 +123,8 @@ export function ContactsView() {
 					}}
 				/>
 			</details>
+
+			<CalendarExport practices={practices} attempts={attempts} />
 		</ReportError.Provider>
 	);
 }

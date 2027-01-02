@@ -1443,6 +1443,15 @@ a.tag {
 	background: transparent;
 }
 
+.calendar-export {
+	margin: var(--space-5) 0 0;
+}
+
+.calendar-export .muted {
+	margin: var(--space-2) 0 0;
+	font-size: var(--text-sm);
+}
+
 .add-practice > summary.button {
 	display: inline-flex;
 	padding: var(--space-2) var(--space-3);
