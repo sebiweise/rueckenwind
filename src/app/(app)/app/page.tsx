@@ -4,6 +4,7 @@ import { InstallBanner } from '@/components/InstallBanner';
 import { JourneyView } from '@/components/JourneyView';
 import { ProgressSummary } from '@/components/ProgressSummary';
 import { RecentContacts } from '@/components/RecentContacts';
+import { TodayCalls } from '@/components/TodayCalls';
 import { APP_NAME } from '@/lib/config';
 import { loadStages } from '@/lib/content';
 import type { StageNumber } from '@/lib/domain';
@@ -34,6 +35,7 @@ export default function JourneyPage() {
 			</div>
 			<div className="home-side">
 				<ProgressSummary />
+				<TodayCalls />
 				<RecentContacts />
 			</div>
 		</div>
