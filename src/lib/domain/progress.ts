@@ -73,8 +73,16 @@ function sameLocalDay(a: Date, b: Date): boolean {
 	);
 }
 
-/** True after three or more rejections on the same day as `now`. */
-export function shouldSuggestPause(attempts: ContactAttempt[], now: Date = new Date()): boolean {
+/**
+ * True after three or more rejections on the same day as `now`. Once the hint was put
+ * away (`dismissedAt`), it stays away for the rest of that day.
+ */
+export function shouldSuggestPause(
+	attempts: ContactAttempt[],
+	now: Date = new Date(),
+	dismissedAt?: string
+): boolean {
+	if (dismissedAt && sameLocalDay(new Date(dismissedAt), now)) return false;
 	const today = attempts.filter(
 		(attempt) => attempt.result === 'rejected' && sameLocalDay(new Date(attempt.at), now)
 	);
@@ -85,9 +93,17 @@ export function shouldSuggestPause(attempts: ContactAttempt[], now: Date = new D
  * True once enough attempts were recorded since the last export (or ever, without one).
  * Uses when an attempt was recorded, so back-dated entries count as well. Entries from
  * older versions have no `createdAt` and fall back to their contact time.
+ * Once the hint was put away (`dismissedAt`), only attempts recorded after that count.
  */
-export function shouldRemindExport(attempts: ContactAttempt[], lastExportAt?: string): boolean {
-	const since = lastExportAt ? Date.parse(lastExportAt) : -Infinity;
+export function shouldRemindExport(
+	attempts: ContactAttempt[],
+	lastExportAt?: string,
+	dismissedAt?: string
+): boolean {
+	const since = Math.max(
+		lastExportAt ? Date.parse(lastExportAt) : -Infinity,
+		dismissedAt ? Date.parse(dismissedAt) : -Infinity
+	);
 	const fresh = attempts.filter((attempt) => Date.parse(attempt.createdAt ?? attempt.at) > since);
 	return fresh.length >= EXPORT_REMINDER_AFTER;
 }

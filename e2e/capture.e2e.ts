@@ -82,6 +82,10 @@ test('three rejections on one day bring a gentle pause hint', async ({ page }) =
 	await hint.getByRole('button', { name: 'Ausblenden' }).click();
 	await expect(hint).toBeHidden();
 	await expect(page.locator('.progress')).toContainText('3 Nachweise gesammelt');
+	// Put away stays put away for the day, also after a reload.
+	await page.reload();
+	await expect(page.locator('.progress')).toContainText('3 Nachweise gesammelt');
+	await expect(hint).toBeHidden();
 });
 
 test('the next task can be marked as done', async ({ page }) => {

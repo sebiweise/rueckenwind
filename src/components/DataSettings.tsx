@@ -7,7 +7,9 @@ import { useJourney } from '@/lib/data/hooks';
 import { clearAll, updateJourney } from '@/lib/data/repository';
 import { downloadBlob } from '@/lib/download';
 import { formatDate } from '@/lib/format';
+import { clearHintDismissals } from '@/lib/hints';
 import { t } from '@/lib/i18n';
+import { readStorage } from '@/lib/storage';
 
 // Export and import need zod; loading them on demand keeps it out of every page's first load.
 const loadBackup = () => import('@/lib/data/backup');
@@ -61,6 +63,7 @@ export function DataSettings() {
 		if (!globalThis.confirm(t('data.deleteConfirm'))) return;
 		try {
 			await clearAll(getDb());
+			clearHintDismissals(readStorage());
 			setMessage(t('data.deleted'));
 		} catch {
 			setMessage(t('data.deleteFailed'));
