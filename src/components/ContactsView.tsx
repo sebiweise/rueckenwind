@@ -7,6 +7,7 @@ import { openCapture } from '@/lib/capture';
 import { askConfirm } from '@/lib/confirm';
 import { getDb } from '@/lib/data/db';
 import { useAttempts, usePractices } from '@/lib/data/hooks';
+import { requestPersistentStorageOnce } from '@/lib/data/persist';
 import {
 	createPractice,
 	deleteAttempt,
@@ -117,6 +118,7 @@ export function ContactsView() {
 				<PracticeForm
 					onSave={async (values) => {
 						await createPractice(getDb(), values);
+						void requestPersistentStorageOnce();
 					}}
 				/>
 			</details>

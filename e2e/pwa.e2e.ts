@@ -127,3 +127,34 @@ test('dark mode has no accessibility violations on every page', async ({ page })
 		expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 	}
 });
+
+test('iPhones get the safe-area insets and saving asks to keep the data', async ({ page }) => {
+	await page.goto('app/');
+	await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
+		'content',
+		/viewport-fit=cover/
+	);
+
+	await page.evaluate(() => {
+		const calls: string[] = [];
+		(globalThis as unknown as { persistCalls: string[] }).persistCalls = calls;
+		Object.defineProperty(navigator, 'storage', {
+			configurable: true,
+			value: {
+				persisted: async () => false,
+				persist: async () => {
+					calls.push('persist');
+					return true;
+				}
+			}
+		});
+	});
+	await page.getByRole('button', { name: 'Kontakt notieren' }).click();
+	await page.getByLabel('Was ist passiert? Eine Zeile reicht.').fill('Praxis Speicher, Absage');
+	await page.getByRole('button', { name: 'Speichern' }).click();
+	await expect
+		.poll(() =>
+			page.evaluate(() => (globalThis as unknown as { persistCalls: string[] }).persistCalls)
+		)
+		.toEqual(['persist']);
+});
