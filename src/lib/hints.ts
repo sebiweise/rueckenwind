@@ -5,12 +5,12 @@
 
 export const HINTS_STORAGE_KEY = 'rueckenwind-hints';
 
-export type HintId = 'pause' | 'export';
+export type HintId = 'pause' | 'export' | 'callback';
 
 /** When each hint was last put away, as ISO 8601. */
 export type HintDismissals = Partial<Record<HintId, string>>;
 
-const HINT_IDS: readonly HintId[] = ['pause', 'export'];
+const HINT_IDS: readonly HintId[] = ['pause', 'export', 'callback'];
 
 /** Reads the stored dismissals. Blocked storage or a broken value count as none. */
 export function readHintDismissals(storage?: Storage): HintDismissals {
