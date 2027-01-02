@@ -158,3 +158,16 @@ test('iPhones get the safe-area insets and saving asks to keep the data', async 
 		)
 		.toEqual(['persist']);
 });
+
+test('the installed app on iOS gets launch images, outside the offline cache', async ({
+	page,
+	request
+}) => {
+	await page.goto('app/');
+	const links = page.locator('link[rel="apple-touch-startup-image"]');
+	await expect(links).toHaveCount(28);
+	const href = await links.first().getAttribute('href');
+	expect((await request.get(href!)).ok()).toBe(true);
+	const sw = await (await request.get('sw.js')).text();
+	expect(sw).not.toContain('/splash/');
+});

@@ -55,14 +55,18 @@ const config = await serwist({ swSrc: 'src/sw.ts', swDest: 'public/sw.js' });
 // Runs after Serwist's own transform, which turns "etappe/1.html" into "<basePath>/etappe/1"
 // and ".next/static/…" into "/_next/static/…".
 config.manifestTransforms.push((entries) => ({
-	manifest: entries.map((entry) => {
-		let { url } = entry;
-		// Serwist puts only assetPrefix in front of /_next/, not basePath.
-		if (url.startsWith('/_next/')) url = `${basePath}${url}`;
-		// Pages are served with a trailing slash (next.config.ts), so precache them that way.
-		if (!/\.[a-z0-9]+$/i.test(url) && !url.endsWith('/')) url = `${url}/`;
-		return { ...entry, url };
-	}),
+	// iOS fetches the launch images once when the app is added to the home screen: no need to
+	// make every visitor download all 28 of them for offline use.
+	manifest: entries
+		.filter((entry) => !entry.url.includes('/splash/'))
+		.map((entry) => {
+			let { url } = entry;
+			// Serwist puts only assetPrefix in front of /_next/, not basePath.
+			if (url.startsWith('/_next/')) url = `${basePath}${url}`;
+			// Pages are served with a trailing slash (next.config.ts), so precache them that way.
+			if (!/\.[a-z0-9]+$/i.test(url) && !url.endsWith('/')) url = `${url}/`;
+			return { ...entry, url };
+		}),
 	warnings: []
 }));
 await runBuildCommand({ config, watch: false });
