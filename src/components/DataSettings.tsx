@@ -4,10 +4,13 @@ import { useId, useState } from 'react';
 import { ChevronRightIcon, DownloadIcon, TrashIcon, UploadIcon } from '@/components/Icons';
 import { getDb } from '@/lib/data/db';
 import { useJourney } from '@/lib/data/hooks';
+import { requestPersistentStorageOnce } from '@/lib/data/persist';
 import { clearAll, updateJourney } from '@/lib/data/repository';
 import { downloadBlob } from '@/lib/download';
 import { formatDate } from '@/lib/format';
+import { clearHintDismissals } from '@/lib/hints';
 import { t } from '@/lib/i18n';
+import { readStorage } from '@/lib/storage';
 
 // Export and import need zod; loading them on demand keeps it out of every page's first load.
 const loadBackup = () => import('@/lib/data/backup');
@@ -38,7 +41,11 @@ export function DataSettings() {
 		event.target.value = '';
 		if (!file) return;
 		try {
-			const { hasData, importData, parseImport } = await loadBackup();
+			const { hasData, importData, isTooLargeForImport, parseImport } = await loadBackup();
+			if (isTooLargeForImport(file.size)) {
+				setMessage(t('data.importError.too_large'));
+				return;
+			}
 			const parsed = parseImport(await file.text());
 			if (!parsed.ok) {
 				setMessage(t(`data.importError.${parsed.error}`));
@@ -51,6 +58,7 @@ export function DataSettings() {
 			}
 			await importData(db, parsed.data);
 			setMessage(t('data.imported'));
+			void requestPersistentStorageOnce();
 		} catch {
 			// The import runs in one transaction, so a failure leaves the old data in place.
 			setMessage(t('data.importFailed'));
@@ -61,6 +69,7 @@ export function DataSettings() {
 		if (!globalThis.confirm(t('data.deleteConfirm'))) return;
 		try {
 			await clearAll(getDb());
+			clearHintDismissals(readStorage());
 			setMessage(t('data.deleted'));
 		} catch {
 			setMessage(t('data.deleteFailed'));

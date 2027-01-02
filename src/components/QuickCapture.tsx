@@ -12,6 +12,7 @@ import {
 import { CAPTURE_EVENT, type CaptureRequest } from '@/lib/capture';
 import { getDb } from '@/lib/data/db';
 import { usePractices } from '@/lib/data/hooks';
+import { requestPersistentStorageOnce } from '@/lib/data/persist';
 import { listAttempts, recordContact } from '@/lib/data/repository';
 import {
 	CONTACT_RESULTS,
@@ -148,6 +149,7 @@ export function QuickCapture() {
 			}
 			setMessage(saved);
 			close();
+			void requestPersistentStorageOnce();
 		} catch {
 			setMessage(t('capture.error'));
 		}

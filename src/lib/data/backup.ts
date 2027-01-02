@@ -112,7 +112,18 @@ export const exportSchema = z
 
 export type ExportFile = z.infer<typeof exportSchema>;
 
-export type ImportError = 'not_json' | 'wrong_app' | 'newer_version' | 'invalid';
+export type ImportError = 'too_large' | 'not_json' | 'wrong_app' | 'newer_version' | 'invalid';
+
+/**
+ * Largest backup file that is read at all. A real backup with thousands of entries stays far
+ * below; a video or archive picked by mistake is refused before it is loaded into memory.
+ */
+export const MAX_IMPORT_BYTES = 20 * 1024 * 1024;
+
+/** True when a file is too big to be a backup; checked before its text is read. */
+export function isTooLargeForImport(size: number): boolean {
+	return size > MAX_IMPORT_BYTES;
+}
 
 export type ImportResult = { ok: true; data: ExportFile } | { ok: false; error: ImportError };
 

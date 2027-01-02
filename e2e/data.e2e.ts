@@ -45,3 +45,15 @@ test('a foreign file is rejected without changes', async ({ page }) => {
 		'Diese Datei ist keine Sicherung aus dieser App.'
 	);
 });
+
+test('a file far too big for a backup is refused before it is read', async ({ page }) => {
+	await page.goto('daten/');
+	await page.getByLabel('Sicherung einspielen').setInputFiles({
+		name: 'video.json',
+		mimeType: 'application/json',
+		buffer: Buffer.alloc(21 * 1024 * 1024, 0x20)
+	});
+	await expect(page.locator('.toast-inline')).toHaveText(
+		'Diese Datei ist zu groß für eine Sicherung. Es wurde nichts verändert.'
+	);
+});

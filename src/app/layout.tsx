@@ -26,6 +26,9 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
 	width: 'device-width',
 	initialScale: 1,
+	// Lets the page reach under the iPhone's home indicator and notch, so the
+	// safe-area insets in globals.css (bottom bar, sheet, notices) take effect.
+	viewportFit: 'cover',
 	colorScheme: 'light dark'
 	// theme-color is rendered in <head> below: Next.js would reset the tags on every
 	// navigation, and ThemeColor sets them to the chosen palette.

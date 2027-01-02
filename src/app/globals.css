@@ -217,9 +217,13 @@ a {
 	display: flex;
 	flex-direction: column;
 	min-height: 100vh;
+	/* Without the browser bars on phones; older browsers keep 100vh. */
+	min-height: 100dvh;
 	max-width: var(--content-width);
 	margin: 0 auto;
-	padding: 0 var(--space-3);
+	/* In landscape the notch sits at the side: keep content clear of it. */
+	padding: 0 max(var(--space-3), env(safe-area-inset-right)) 0
+		max(var(--space-3), env(safe-area-inset-left));
 }
 
 .site-header {
@@ -713,7 +717,8 @@ details > ul {
 	z-index: 9;
 	display: grid;
 	grid-template-columns: repeat(5, 1fr);
-	padding: var(--space-1) var(--space-2) max(var(--space-1), env(safe-area-inset-bottom));
+	padding: var(--space-1) max(var(--space-2), env(safe-area-inset-right))
+		max(var(--space-1), env(safe-area-inset-bottom)) max(var(--space-2), env(safe-area-inset-left));
 	border-top: 1px solid var(--color-border);
 	background: var(--color-surface);
 }

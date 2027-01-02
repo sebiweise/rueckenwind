@@ -130,6 +130,13 @@ describe('shouldSuggestPause', () => {
 		const attempts = [1, 2, 3].map(() => attempt('a', 'rejected', new Date().toISOString()));
 		expect(shouldSuggestPause(attempts)).toBe(true);
 	});
+
+	it('stays away for the rest of the day once put away', () => {
+		const attempts = [10, 11, 12].map((h) => attempt('a', 'rejected', today(h)));
+		expect(shouldSuggestPause(attempts, now, today(13))).toBe(false);
+		const yesterday = new Date('2026-10-07T20:00:00').toISOString();
+		expect(shouldSuggestPause(attempts, now, yesterday)).toBe(true);
+	});
 });
 
 describe('shouldRemindExport', () => {
@@ -151,6 +158,14 @@ describe('shouldRemindExport', () => {
 		const backDated = many.map((entry) => ({ ...entry, createdAt: '2026-10-20T08:00:00.000Z' }));
 		expect(shouldRemindExport(backDated, '2026-10-15T00:00:00.000Z')).toBe(true);
 		expect(shouldRemindExport(backDated, '2026-10-25T00:00:00.000Z')).toBe(false);
+	});
+
+	it('once put away, waits for ten new attempts', () => {
+		expect(shouldRemindExport(many, undefined, '2026-10-05T00:00:00.000Z')).toBe(false);
+		expect(shouldRemindExport(many, '2026-10-05T00:00:00.000Z', '2026-09-01T00:00:00.000Z')).toBe(
+			false
+		);
+		expect(shouldRemindExport(many, undefined, '2026-09-01T00:00:00.000Z')).toBe(true);
 	});
 });
 

@@ -13,7 +13,7 @@ sources:
 
 Alles, was du einträgst, bleibt auf diesem Gerät im Browser. Es gibt kein Konto, keinen Server für deine Daten und kein Tracking.
 
-Wenn du die Browserdaten löschst, sind auch deine Einträge weg. Sichere sie deshalb ab und zu als Datei.
+Wenn du die Browserdaten löschst, sind auch deine Einträge weg. Manche Browser räumen außerdem von selbst auf, wenn du eine Seite länger nicht geöffnet hast. Safari tut das zum Beispiel schon nach einigen Tagen. Rückenwind bittet den Browser deshalb, deine Einträge zu behalten. Am sichersten ist es, die App zu [installieren](/installieren/) und ab und zu eine Sicherung als Datei anzulegen.
 
 ## Geteiltes Gerät
 

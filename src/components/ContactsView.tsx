@@ -1,11 +1,12 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useState } from 'react';
 import { ChevronIcon, ClockIcon, MoreIcon, PhoneIcon, PlusIcon } from '@/components/Icons';
 import { PracticeAvatar } from '@/components/PracticeAvatar';
 import { openCapture } from '@/lib/capture';
 import { getDb } from '@/lib/data/db';
 import { useAttempts, usePractices } from '@/lib/data/hooks';
+import { requestPersistentStorageOnce } from '@/lib/data/persist';
 import {
 	createPractice,
 	deleteAttempt,
@@ -35,10 +36,24 @@ import {
 } from '@/lib/format';
 import { t } from '@/lib/i18n';
 
+/**
+ * Tells the person when saving or deleting failed (full storage, private mode, blocked
+ * database). Forms stay open then, so nothing typed gets lost.
+ */
+const ReportError = createContext<() => void>(() => undefined);
+
 /** Practices with their contact attempts; practices with recent contact first. */
 export function ContactsView() {
 	const practices = usePractices();
 	const attempts = useAttempts();
+	const [error, setError] = useState('');
+
+	useEffect(() => {
+		if (!error) return;
+		const timer = setTimeout(() => setError(''), 8000);
+		return () => clearTimeout(timer);
+	}, [error]);
+
 	if (!practices || !attempts) return <p className="muted">{t('common.loading')}</p>;
 
 	const latest = new Map<string, string>();
@@ -52,7 +67,10 @@ export function ContactsView() {
 	const progress = computeProgress(practices, attempts);
 
 	return (
-		<>
+		<ReportError.Provider value={() => setError(t('contacts.error'))}>
+			<p className="toast toast-inline" role="status" aria-live="polite">
+				{error}
+			</p>
 			{practices.length > 0 && (
 				<dl className="stats">
 					<div>
@@ -99,10 +117,11 @@ export function ContactsView() {
 				<PracticeForm
 					onSave={async (values) => {
 						await createPractice(getDb(), values);
+						void requestPersistentStorageOnce();
 					}}
 				/>
 			</details>
-		</>
+		</ReportError.Provider>
 	);
 }
 
@@ -121,6 +140,7 @@ function PracticeForm({
 	onCancel?: () => void;
 }>) {
 	const id = useId();
+	const reportError = useContext(ReportError);
 	const empty = { name: '', kind: 'kassenpraxis' as PracticeKind };
 	const [values, setValues] = useState<PracticeValues>(initial ?? empty);
 	const set = (field: keyof PracticeValues) => (event: { target: { value: string } }) =>
@@ -132,7 +152,12 @@ function PracticeForm({
 			onSubmit={async (event) => {
 				event.preventDefault();
 				if (!values.name.trim()) return;
-				await onSave({ ...values, name: values.name.trim() });
+				try {
+					await onSave({ ...values, name: values.name.trim() });
+				} catch {
+					reportError();
+					return;
+				}
 				if (!initial) setValues(empty);
 			}}
 		>
@@ -209,6 +234,7 @@ function PracticeCard({
 	attempts
 }: Readonly<{ practice: Practice; attempts: ContactAttempt[] }>) {
 	const [editing, setEditing] = useState(false);
+	const reportError = useContext(ReportError);
 	const titleId = useId();
 	const latest = attempts[0];
 	const showKind = practice.kind !== 'kassenpraxis' && practice.kind !== 'tss';
@@ -229,7 +255,7 @@ function PracticeCard({
 					onEdit={() => setEditing(true)}
 					onDelete={() => {
 						if (globalThis.confirm(t('contacts.deletePracticeConfirm'))) {
-							void deletePractice(getDb(), practice.id);
+							deletePractice(getDb(), practice.id).catch(reportError);
 						}
 					}}
 				/>
@@ -395,6 +421,7 @@ function AttemptForm({
 	onDone
 }: Readonly<{ attempt: ContactAttempt; onDone: () => void }>) {
 	const id = useId();
+	const reportError = useContext(ReportError);
 	const [at, setAt] = useState(toDateTimeLocal(attempt.at));
 	const [result, setResult] = useState<ContactResult>(attempt.result);
 	const [channel, setChannel] = useState<ContactChannel>(attempt.channel);
@@ -407,14 +434,19 @@ function AttemptForm({
 			aria-label={t('contacts.editAttempt')}
 			onSubmit={async (event) => {
 				event.preventDefault();
-				await updateAttempt(getDb(), attempt.id, {
-					at: fromDateTimeLocal(at) ?? attempt.at,
-					result,
-					channel,
-					waitTimeWeeks:
-						weeks === '' ? undefined : Math.min(Math.max(Number(weeks), 0), MAX_WAIT_WEEKS),
-					notes: notes.trim() || undefined
-				});
+				try {
+					await updateAttempt(getDb(), attempt.id, {
+						at: fromDateTimeLocal(at) ?? attempt.at,
+						result,
+						channel,
+						waitTimeWeeks:
+							weeks === '' ? undefined : Math.min(Math.max(Number(weeks), 0), MAX_WAIT_WEEKS),
+						notes: notes.trim() || undefined
+					});
+				} catch {
+					reportError();
+					return;
+				}
 				onDone();
 			}}
 		>
@@ -479,7 +511,7 @@ function AttemptForm({
 					className="button button-quiet"
 					onClick={() => {
 						if (globalThis.confirm(t('contacts.deleteAttemptConfirm'))) {
-							void deleteAttempt(getDb(), attempt.id);
+							deleteAttempt(getDb(), attempt.id).catch(reportError);
 						}
 					}}
 				>
