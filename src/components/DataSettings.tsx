@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react';
 import { ChevronRightIcon, DownloadIcon, TrashIcon, UploadIcon } from '@/components/Icons';
+import { askConfirm } from '@/lib/confirm';
 import { getDb } from '@/lib/data/db';
 import { useJourney } from '@/lib/data/hooks';
 import { clearAll, updateJourney } from '@/lib/data/repository';
@@ -49,7 +50,10 @@ export function DataSettings() {
 				return;
 			}
 			const db = getDb();
-			if ((await hasData(db)) && !globalThis.confirm(t('data.importConfirm'))) {
+			if (
+				(await hasData(db)) &&
+				!(await askConfirm(t('data.importConfirm'), t('data.importConfirmButton')))
+			) {
 				setMessage(t('data.importCancelled'));
 				return;
 			}
@@ -62,7 +66,7 @@ export function DataSettings() {
 	}
 
 	async function deleteAll() {
-		if (!globalThis.confirm(t('data.deleteConfirm'))) return;
+		if (!(await askConfirm(t('data.deleteConfirm'), t('data.deleteConfirmButton')))) return;
 		try {
 			await clearAll(getDb());
 			setMessage(t('data.deleted'));

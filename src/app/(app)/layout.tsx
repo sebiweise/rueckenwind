@@ -1,3 +1,4 @@
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { MainNav } from '@/components/MainNav';
 import { QuickCapture } from '@/components/QuickCapture';
 import { SiteHeader } from '@/components/SiteHeader';
@@ -10,6 +11,7 @@ export default function AppLayout({ children }: Readonly<{ children: React.React
 			<MainNav />
 			<main>{children}</main>
 			<QuickCapture />
+			<ConfirmDialog />
 		</>
 	);
 }

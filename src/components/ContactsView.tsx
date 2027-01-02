@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useId, useState } from 'react';
 import { ChevronIcon, ClockIcon, MoreIcon, PhoneIcon, PlusIcon } from '@/components/Icons';
 import { PracticeAvatar } from '@/components/PracticeAvatar';
 import { openCapture } from '@/lib/capture';
+import { askConfirm } from '@/lib/confirm';
 import { getDb } from '@/lib/data/db';
 import { useAttempts, usePractices } from '@/lib/data/hooks';
 import {
@@ -251,9 +252,9 @@ function PracticeCard({
 				<PracticeMenu
 					name={practice.name}
 					onEdit={() => setEditing(true)}
-					onDelete={() => {
-						if (globalThis.confirm(t('contacts.deletePracticeConfirm'))) {
-							deletePractice(getDb(), practice.id).catch(reportError);
+					onDelete={async () => {
+						if (await askConfirm(t('contacts.deletePracticeConfirm'), t('common.delete'))) {
+							await deletePractice(getDb(), practice.id).catch(reportError);
 						}
 					}}
 				/>
@@ -507,9 +508,9 @@ function AttemptForm({
 				<button
 					type="button"
 					className="button button-quiet"
-					onClick={() => {
-						if (globalThis.confirm(t('contacts.deleteAttemptConfirm'))) {
-							deleteAttempt(getDb(), attempt.id).catch(reportError);
+					onClick={async () => {
+						if (await askConfirm(t('contacts.deleteAttemptConfirm'), t('common.delete'))) {
+							await deleteAttempt(getDb(), attempt.id).catch(reportError);
 						}
 					}}
 				>
