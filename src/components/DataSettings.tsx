@@ -4,6 +4,7 @@ import { useId, useState } from 'react';
 import { ChevronRightIcon, DownloadIcon, TrashIcon, UploadIcon } from '@/components/Icons';
 import { getDb } from '@/lib/data/db';
 import { useJourney } from '@/lib/data/hooks';
+import { requestPersistentStorageOnce } from '@/lib/data/persist';
 import { clearAll, updateJourney } from '@/lib/data/repository';
 import { downloadBlob } from '@/lib/download';
 import { formatDate } from '@/lib/format';
@@ -55,6 +56,7 @@ export function DataSettings() {
 			}
 			await importData(db, parsed.data);
 			setMessage(t('data.imported'));
+			void requestPersistentStorageOnce();
 		} catch {
 			// The import runs in one transaction, so a failure leaves the old data in place.
 			setMessage(t('data.importFailed'));
