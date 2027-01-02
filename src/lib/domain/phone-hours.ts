@@ -84,7 +84,7 @@ export function parsePhoneHours(text: string | undefined): PhoneSlot[] {
 		const from = minutes(fromH, fromM);
 		const to = minutes(toH, toM);
 		if (from === null || to === null || from >= to) continue;
-		slots.push({ days: days.size > 0 ? [...days].sort() : [...WEEKDAYS], from, to });
+		slots.push({ days: days.size > 0 ? [...days].sort((a, b) => a - b) : [...WEEKDAYS], from, to });
 		afterTime = true;
 	}
 	return slots;
