@@ -25,6 +25,8 @@ import {
 	hasData,
 	importData,
 	isStrictIsoDate,
+	isTooLargeForImport,
+	MAX_IMPORT_BYTES,
 	parseImport,
 	type ExportFile
 } from './backup';
@@ -332,6 +334,12 @@ describe('export and import', () => {
 
 	it('names the file after the date', () => {
 		expect(exportFileName(new Date(2026, 0, 5))).toBe('rueckenwind-2026-01-05.json');
+	});
+
+	it('refuses files far bigger than any backup before reading them', () => {
+		expect(isTooLargeForImport(0)).toBe(false);
+		expect(isTooLargeForImport(MAX_IMPORT_BYTES)).toBe(false);
+		expect(isTooLargeForImport(MAX_IMPORT_BYTES + 1)).toBe(true);
 	});
 
 	describe('rejects unusable files', () => {

@@ -39,7 +39,11 @@ export function DataSettings() {
 		event.target.value = '';
 		if (!file) return;
 		try {
-			const { hasData, importData, parseImport } = await loadBackup();
+			const { hasData, importData, isTooLargeForImport, parseImport } = await loadBackup();
+			if (isTooLargeForImport(file.size)) {
+				setMessage(t('data.importError.too_large'));
+				return;
+			}
 			const parsed = parseImport(await file.text());
 			if (!parsed.ok) {
 				setMessage(t(`data.importError.${parsed.error}`));
