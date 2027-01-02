@@ -128,9 +128,20 @@ test('practices can be added with phone hours, edited and deleted', async ({ pag
 		'tel:0301234567'
 	);
 
-	page.on('dialog', (dialog) => dialog.accept());
+	// The app asks in its own dialog; "Abbrechen" has the focus and Escape keeps everything.
+	const confirm = page.getByRole('dialog', { name: /Diese Praxis und alle ihre Kontaktversuche/ });
 	await card.getByRole('button', { name: 'Aktionen für Praxis Sonne' }).click();
 	await card.getByRole('button', { name: 'Löschen' }).click();
+	await expect(confirm).toBeVisible();
+	await expect(confirm.getByRole('button', { name: 'Abbrechen' })).toBeFocused();
+	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+	await page.keyboard.press('Escape');
+	await expect(confirm).toBeHidden();
+	await expect(card).toBeVisible();
+
+	await card.getByRole('button', { name: 'Aktionen für Praxis Sonne' }).click();
+	await card.getByRole('button', { name: 'Löschen' }).click();
+	await confirm.getByRole('button', { name: 'Löschen' }).click();
 	await expect(card).toBeHidden();
 });
 

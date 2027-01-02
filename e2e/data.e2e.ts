@@ -20,8 +20,8 @@ test('export, delete all and import restore the same data', async ({ page }) => 
 	const backup = JSON.parse(await readFile(file, 'utf8'));
 	expect(backup.practices[0].name).toBe('Praxis Weber');
 
-	page.on('dialog', (dialog) => dialog.accept());
 	await page.getByRole('button', { name: 'Alle Daten löschen' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Alles löschen' }).click();
 	await expect(status).toHaveText('Alle Daten wurden gelöscht.');
 	await page.goto('kontakte/');
 	await expect(page.getByText('Noch keine Kontakte.')).toBeVisible();
