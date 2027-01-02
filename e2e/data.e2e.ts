@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test('export, delete all and import restore the same data', async ({ page }) => {
 	await page.goto('app/');
@@ -56,4 +57,62 @@ test('a file far too big for a backup is refused before it is read', async ({ pa
 	await expect(page.locator('.toast-inline')).toHaveText(
 		'Diese Datei ist zu groß für eine Sicherung. Es wurde nichts verändert.'
 	);
+});
+
+test('the optional app lock hides the app until the PIN is entered', async ({ page }) => {
+	await page.goto('app/');
+	await page.getByRole('button', { name: 'Kontakt notieren' }).click();
+	await page.getByLabel('Was ist passiert? Eine Zeile reicht.').fill('Praxis Weber, Absage');
+	await page.getByRole('button', { name: 'Speichern' }).click();
+	await expect(page.getByRole('dialog')).toBeHidden();
+
+	await page.goto('daten/');
+	await expect(page.getByText('Das ist ein Sichtschutz.', { exact: false })).toBeVisible();
+	await page.getByRole('button', { name: 'App-Sperre einrichten' }).click();
+	await page.getByLabel('Neue PIN').fill('2468');
+	await page.getByLabel('PIN wiederholen').fill('1357');
+	await page.getByRole('button', { name: 'Speichern' }).click();
+	await expect(page.getByText('Die beiden PINs sind nicht gleich.')).toBeVisible();
+	await page.getByLabel('PIN wiederholen').fill('2468');
+	await page.getByRole('button', { name: 'Speichern' }).click();
+	await expect(page.getByText('Die App-Sperre ist an.')).toBeVisible();
+
+	await page.goto('kontakte/');
+	await expect(page.getByRole('heading', { name: 'Die App ist gesperrt' })).toBeVisible();
+	await expect(page.getByText('Praxis Weber')).toBeHidden();
+	// The crisis button stays reachable, and the crisis page stays open.
+	await expect(page.locator('.crisis-button')).toBeVisible();
+	expect(await new AxeBuilder({ page }).analyze()).toHaveProperty('violations', []);
+
+	await page.getByLabel('PIN', { exact: true }).fill('1111');
+	await page.getByRole('button', { name: 'Entsperren' }).click();
+	await expect(page.getByText('Die PIN passt nicht.', { exact: false })).toBeVisible();
+	await page.getByLabel('PIN', { exact: true }).fill('2468');
+	await page.getByRole('button', { name: 'Entsperren' }).click();
+	await expect(page.getByText('Praxis Weber').first()).toBeVisible();
+
+	await page.goto('krise/');
+	await expect(page.getByRole('heading', { name: 'Die App ist gesperrt' })).toBeHidden();
+
+	await page.goto('daten/');
+	await page.getByLabel('PIN', { exact: true }).fill('2468');
+	await page.getByRole('button', { name: 'Entsperren' }).click();
+	await page.getByRole('button', { name: 'App-Sperre ausschalten' }).click();
+	await page.reload();
+	await expect(page.getByRole('heading', { name: 'Die App ist gesperrt' })).toBeHidden();
+});
+
+test('a forgotten PIN can be reset by deleting all data', async ({ page }) => {
+	await page.goto('daten/');
+	await page.getByRole('button', { name: 'App-Sperre einrichten' }).click();
+	await page.getByLabel('Neue PIN').fill('2468');
+	await page.getByLabel('PIN wiederholen').fill('2468');
+	await page.getByRole('button', { name: 'Speichern' }).click();
+	await expect(page.getByText('Die App-Sperre ist an.')).toBeVisible();
+	await page.reload();
+	await page.getByText('PIN vergessen?').click();
+	await page.getByRole('button', { name: 'Alle Daten löschen' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Alles löschen' }).click();
+	await expect(page.getByRole('heading', { name: 'Die App ist gesperrt' })).toBeHidden();
+	await expect(page.getByRole('button', { name: 'App-Sperre einrichten' })).toBeVisible();
 });

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { DataSettings } from '@/components/DataSettings';
+import { LockSettings } from '@/components/LockSettings';
 import { ProofExport } from '@/components/ProofExport';
 import { APP_NAME } from '@/lib/config';
 import { t } from '@/lib/i18n';
@@ -15,6 +16,7 @@ export default function DataPage() {
 			</header>
 			<ProofExport />
 			<DataSettings />
+			<LockSettings />
 		</>
 	);
 }
