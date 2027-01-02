@@ -178,3 +178,25 @@ for (const colorScheme of ['light', 'dark'] as const) {
 		}
 	});
 }
+
+test('a promised callback comes back gently after a few days', async ({ page }) => {
+	await page.goto('app/');
+	await capture(page, 'Praxis Sonnenschein, Rückruf versprochen');
+	await page.getByRole('button', { name: 'Speichern' }).click();
+	await expect(page.getByRole('dialog')).toBeHidden();
+	const hint = page.locator('[data-hint="callback"]');
+	await expect(hint).toHaveCount(0);
+
+	await page.clock.setFixedTime(new Date(Date.now() + 4 * 24 * 60 * 60 * 1000));
+	await page.reload();
+	await expect(hint).toContainText('Praxis Sonnenschein wollte sich bei dir melden.');
+	await hint.getByRole('button', { name: /Neuer Versuch.*Praxis Sonnenschein/ }).click();
+	await expect(page.getByLabel('Was ist passiert? Eine Zeile reicht.')).toHaveValue(
+		'Praxis Sonnenschein, '
+	);
+	await page.getByRole('button', { name: 'Schließen' }).click();
+	await hint.getByRole('button', { name: 'Ausblenden' }).click();
+	await page.reload();
+	await expect(page.locator('.progress')).toBeVisible();
+	await expect(hint).toHaveCount(0);
+});

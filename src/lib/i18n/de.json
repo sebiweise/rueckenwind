@@ -82,6 +82,8 @@
 	"progress.tss": "Kontakt zur Terminservicestelle notiert.",
 	"hint.pause": "Drei Absagen an einem Tag sind viel. Gönn dir eine kleine Pause, wenn du magst.",
 	"hint.export": "Du hast schon einiges eingetragen. Sichere deine Daten ab und zu als Datei.",
+	"hint.callbackOne": "{name} wollte sich bei dir melden. Das ist ein paar Tage her. Magst du noch einmal anrufen?",
+	"hint.callbackMany": "Ein paar Praxen wollten sich bei dir melden. Magst du noch einmal nachfragen?",
 	"hint.exportLink": "Jetzt sichern",
 	"journey.nextTask": "Dein nächster kleiner Schritt",
 	"journey.done": "Erledigt",
