@@ -1,13 +1,14 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { ShareAgain } from '@/components/ShareAgain';
 import { ChevronRightIcon, DownloadIcon, TrashIcon, UploadIcon } from '@/components/Icons';
 import { askConfirm } from '@/lib/confirm';
 import { getDb } from '@/lib/data/db';
 import { useJourney } from '@/lib/data/hooks';
 import { requestPersistentStorageOnce } from '@/lib/data/persist';
 import { clearAll, updateJourney } from '@/lib/data/repository';
-import { downloadBlob } from '@/lib/download';
+import { saveFile } from '@/lib/download';
 import { formatDate } from '@/lib/format';
 import { clearHintDismissals } from '@/lib/hints';
 import { t } from '@/lib/i18n';
@@ -19,6 +20,7 @@ const loadBackup = () => import('@/lib/data/backup');
 /** Backup as a file, restore from a file, delete everything. Nothing leaves the device. */
 export function DataSettings() {
 	const [message, setMessage] = useState('');
+	const [pending, setPending] = useState<File | null>(null);
 	const journey = useJourney();
 	const id = useId();
 
@@ -29,7 +31,13 @@ export function DataSettings() {
 			const now = new Date();
 			const data = await createExport(db, now);
 			const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-			downloadBlob(blob, exportFileName(now));
+			const { result, file } = await saveFile(blob, exportFileName(now));
+			setPending(result === 'needsTap' ? file : null);
+			// A closed share menu saved nothing, so the backup reminder stays.
+			if (result === 'cancelled' || result === 'needsTap') {
+				setMessage(t(result === 'needsTap' ? 'share.ready' : 'data.exportCancelled'));
+				return;
+			}
 			await updateJourney(db, { lastExportAt: now.toISOString() });
 			setMessage(t('data.exported'));
 		} catch {
@@ -95,6 +103,18 @@ export function DataSettings() {
 			<p className="toast toast-inline" role="status" aria-live="polite">
 				{message}
 			</p>
+			<ShareAgain
+				file={pending}
+				onDone={async (shared) => {
+					setPending(null);
+					if (!shared) {
+						setMessage(t('data.exportCancelled'));
+						return;
+					}
+					await updateJourney(getDb(), { lastExportAt: new Date().toISOString() });
+					setMessage(t('data.exported'));
+				}}
+			/>
 			<ul className="rows">
 				<li>
 					<button type="button" className="row" onClick={exportFile}>

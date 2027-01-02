@@ -3,10 +3,11 @@
 import { useId, useState } from 'react';
 import { DocumentIcon } from '@/components/Icons';
 import { ProgressDetails } from '@/components/ProgressSummary';
+import { ShareAgain } from '@/components/ShareAgain';
 import { getDb } from '@/lib/data/db';
 import { useJourney } from '@/lib/data/hooks';
 import { listAttempts, listPractices, updateJourney } from '@/lib/data/repository';
-import { downloadBlob } from '@/lib/download';
+import { saveFile } from '@/lib/download';
 import { t } from '@/lib/i18n';
 import { createPdfBlob } from '@/lib/pdf/create';
 import { buildProofDocument, proofFileName } from '@/lib/pdf/proof';
@@ -18,6 +19,7 @@ export function ProofExport() {
 	const [name, setName] = useState<string | null>(null);
 	const [status, setStatus] = useState('');
 	const [busy, setBusy] = useState(false);
+	const [pending, setPending] = useState<File | null>(null);
 	const displayName = name ?? journey?.displayName ?? '';
 
 	async function create() {
@@ -31,8 +33,9 @@ export function ProofExport() {
 			const blob = await createPdfBlob(
 				buildProofDocument({ practices, attempts, displayName, now })
 			);
-			downloadBlob(blob, proofFileName(now));
-			setStatus(t('proof.created'));
+			const { result, file } = await saveFile(blob, proofFileName(now));
+			setPending(result === 'needsTap' ? file : null);
+			setStatus(t(result === 'needsTap' ? 'share.ready' : 'proof.created'));
 		} catch {
 			setStatus(t('proof.error'));
 		} finally {
@@ -69,6 +72,7 @@ export function ProofExport() {
 				<DocumentIcon />
 				{t('proof.create')}
 			</button>
+			<ShareAgain file={pending} onDone={() => setPending(null)} />
 			<p className="proof-status" role="status" aria-live="polite">
 				{status}
 			</p>
